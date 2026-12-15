@@ -1,0 +1,65 @@
+<style>.msl{font-size:16px;line-height:1.9;color:#222}.msl p{margin:0 0 20px!important;line-height:1.95!important}.msl h2{margin:42px 0 16px!important;font-size:21px!important;line-height:1.45!important;color:#111}.msl h3{margin:30px 0 12px!important;font-size:18px!important;line-height:1.5!important;color:#111}.msl table{border-collapse:collapse;width:100%!important;margin:4px 0 26px!important;font-size:14px;line-height:1.7}.msl td,.msl th{border:1px solid #dcdcdc;padding:10px 8px}.msl th{background:#f1f5f9}.msl table.sm td,.msl table.sm th{font-size:13px!important;padding:8px 6px!important;line-height:1.65}.msl img{display:block;width:100%!important;height:auto;margin:0 auto;border-radius:8px}.msl blockquote{margin:0 0 26px!important;padding:18px 16px!important;font-size:15.5px;line-height:1.9;border-radius:10px;background:#f7f8fa}.msl pre{margin:0 0 26px!important;padding:16px;background:#1f2430;color:#e6e6e6;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.7;white-space:pre}.msl .fig{margin:26px 0!important}.msl .cap{font-size:13.5px!important;color:#555;text-align:center;margin:-12px 0 26px!important}.msl .note{background:#f7f8fa;border-left:4px solid #98a0aa;padding:14px 16px;margin:0 0 26px;border-radius:6px}.msl .note p{margin:0!important;font-size:15px}.msl .warn{background:#fff8f8;border-left:4px solid #c62828;padding:14px 16px;margin:0 0 30px;border-radius:6px}.msl .warn p{margin:0!important;font-size:15px}</style>
+<div class="msl">
+<blockquote data-ke-style="style3"><b>전략</b> : 4시간봉에서 Wilder RSI(14)가 25 이하로 마감하면, 다음 봉 시가에 매수합니다.<br><b>청산</b> : <span style="background-color:#f6e199">+4% 익절 / -6% 손절</span> (2배는 +8/-12%, 3배는 +12/-18%) · 종목당 1포지션<br><b>검증</b> : 9종목 · 2년 10개월 · 59거래에서 승률 72.9% · PF 2.38 · MDD -16.0%</blockquote>
+<p style="text-align:center;margin:26px 0 30px"><a href="https://kiwidron71-bot.github.io/quant-backtest/" target="_blank" rel="noopener" style="display:inline-block;padding:16px 26px;border-radius:12px;background:linear-gradient(135deg,#f7c04a,#e0921a);color:#1a1206;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(224,146,26,.35)">🧪 직접 백테스트 돌려보기 (웹앱 열기) →</a></p>
+<p>앞선 백테스트에서 12가지 조합 중 1위였던 규칙입니다. 이 글은 그 규칙을 <b>코딩 한 줄 없이</b> 키움 영웅문 MTS·HTS 화면에서 그대로 세팅하는 방법만 다룹니다.</p>
+<p>파이썬 봇으로 넘기는 방법은 2편으로 나눴습니다. 이 글만 따라 해도 신호 확인부터 익절·손절까지 손으로 다 할 수 있습니다.</p>
+<h2>규칙은 이렇게 생겼습니다</h2>
+<table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>봉</td><td>4시간봉 (09:30~13:30 / 13:30~16:00 ET)</td></tr>
+<tr><td>지표</td><td>Wilder RSI(14) ≤ 25 (봉 종가 확정값)</td></tr>
+<tr><td>진입</td><td><span style="background-color:#f6e199">다음 봉 시가 지정가 (현재가 +0.3% 이내)</span></td></tr>
+<tr><td>청산</td><td>+4% 익절 / -6% 손절 (2배 ±8/12% · 3배 ±12/18%)</td></tr>
+<tr><td>포지션</td><td>종목당 1포지션 (보유 중 새 신호는 무시)</td></tr>
+<tr><td>비용</td><td>왕복 0.30% 가정</td></tr>
+</table>
+<p>· <b>PF</b>는 번 돈을 잃은 돈으로 나눈 값입니다. 1보다 크면 이익, 2.38이면 번 돈이 잃은 돈의 2.38배라는 뜻입니다. <b>MDD</b>는 중간에 가장 크게 줄어든 폭입니다. -16.0%면 고점 대비 16%까지 내려갔다는 뜻입니다.</p>
+<p>· <b>RSI</b>는 최근 14개 봉에서 오른 폭과 내린 폭을 견줘 0~100으로 매긴 값입니다. 25 아래는 “많이 팔렸다”는 쪽입니다.</p>
+<h2>시간 순서로 보면 4단계</h2>
+<p>· <b>1단계 · 봉 마감 대기</b> : ET 13:30과 16:00에만 신호를 판정합니다. 장중에 미리 사지 않습니다.</p>
+<p>· <b>2단계 · 신호</b> : 직전 봉 RSI(14)가 25 이하면 다음 봉 시가 매수를 예약합니다.</p>
+<p>· <b>3단계 · 주문</b> : 시장가 대신 지정가(+0.3% 이내)로 넣고, 미체결이면 다음 봉으로 넘깁니다.</p>
+<p>· <b>4단계 · 감시</b> : 보유 중에는 1~5분마다 가격을 확인해 +4%면 익절, -6%면 손절로 나갑니다.</p>
+<h2>① 차트에 RSI(14)를 켜고, 25에 선을 긋습니다</h2>
+<p>미국주식은 키움 <b>영웅문S#</b>(MTS)과 <b>영웅문4</b>(HTS) 화면을 기준으로 적었습니다. 한국투자증권 등 다른 증권사도 같은 기능이 있고 이름만 조금 다릅니다.</p>
+<p>차트를 열고 오른쪽 위 톱니바퀴(설정)를 누릅니다. 지표 검색에 RSI를 넣고, 보조지표 RSI를 체크하고 저장합니다.</p>
+<p>다시 RSI 오른쪽 톱니를 누르면 지표조건설정이 나옵니다. 기간은 <b>14</b>, 시그널은 9 그대로 둡니다.</p>
+<p>라인설정에서 과매도 기준을 기본값 30에서 <span style="background-color:#f6e199">25</span>로 바꿉니다. 기준선을 직접 추가하는 화면이면 25를 넣고 저장합니다.</p>
+<p>기준선이 안 보이면 신호검색에서 RSI 과매도를 켜고 14와 25로 맞추는 방법도 있습니다.</p>
+<p>차트 주기는 4시간으로 바꿉니다. 앱에 4시간봉이 없으면 일봉으로 보고, 그때는 하루 한 번 마감값만 확인합니다.</p>
+<div class="note"><p>중요한 건 <b>봉 마감</b>입니다. 장중에 잠깐 25 아래로 찍은 것과, 4시간 봉이 25 아래에서 끝난 것은 다릅니다. 이 규칙은 마감값만 봅니다.</p></div>
+<h2>② 알림을 켜 둡니다 — 앱이 대신 지켜봅니다</h2>
+<p>메뉴 → 알림센터 → 해외주식알림 → 시세알림 → 알림 추가 순서로 들어갑니다.</p>
+<p>목표가는 두 개까지 넣을 수 있습니다. 지표 알림이 없는 앱이라면 RSI 25에 해당하는 가격을 목표가로 넣으면 같은 역할을 합니다.</p>
+<p>상세 설정에서 등락률, 변동성 완화 장치(VI), 뉴스·공시 알림을 함께 켜 두면 놓치는 일이 줄어듭니다.</p>
+<div class="note"><p>알림은 <b>MTS와 HTS가 따로</b> 설정됩니다. 최대 30종목, 30일까지만 감시하고 한 번 울리면 조건이 초기화됩니다. 계속 쓰려면 다시 걸어야 합니다.</p></div>
+<h2>③ 매수 직후, 익절과 손절을 함께 걸어 둡니다</h2>
+<p>키움에는 <b>자동감시주문</b>이 있습니다. 앱을 꺼도 키움 서버가 가격을 보고, 조건에 닿으면 주문을 냅니다.</p>
+<p>메뉴에서 자동감시주문을 검색하면 국내주식과 해외주식이 나옵니다. 해외주식 자동감시주문 → 자동매도 → 매도 조건 추가 → 간편설정 순서입니다.</p>
+<p>이익실현에 +4%, 손실제한에 -6%를 넣습니다. 레버리지 ETF는 배수만큼 키웁니다.</p>
+<table class="sm">
+<tr><th>종목 유형</th><th>익절</th><th>손절</th></tr>
+<tr><td>1배 (일반 종목)</td><td><span style="background-color:#f6e199">+4%</span></td><td><span style="background-color:#ffc1c8">-6%</span></td></tr>
+<tr><td>2배 ETF</td><td>+8%</td><td>-12%</td></tr>
+<tr><td>3배 ETF</td><td>+12%</td><td>-18%</td></tr>
+</table>
+<p>주문은 시장가, 수량은 매도가능수량으로 두면 체결이 빠릅니다. 유효기간을 정해 저장한 뒤 <b>감시 시작(▶)</b>을 눌러야 실제로 감시합니다.</p>
+<p>처음 한 번은 계좌 비밀번호를 미리 저장해야 합니다. 저장하지 않으면 감시는 되지만 주문이 거부됩니다.</p>
+<p>익절과 손절을 한 화면에서 같이 걸 수 있습니다. 다만 하나가 체결된 뒤 남은 조건이 그대로 남을 수 있으니, 체결 직후 자동주문내역을 열어 남은 조건을 직접 정리하세요.</p>
+<p>자동감시주문은 <b>이미 보유한 종목</b>에 거는 조건입니다. 매수 체결을 확인한 다음 거셔야 합니다.</p>
+<p>유효기간이 지나면 감시가 끝납니다. 국내주식은 최대 90일이고, 해외주식은 화면에 표시된 기간을 확인하세요. 시세가 급하게 움직이면 조건 가격보다 불리한 가격에 체결될 수 있습니다.</p>
+<h2>종목은 이렇게 고릅니다</h2>
+<p>· <b>적합</b> : TQQQ +65.4% · GDXU +60.0% · QLD +31.6% · SOXL +31.4% — 변동성이 큰 2~3배 레버리지 ETF</p>
+<p>· <b>제외</b> : <span style="background-color:#ffc1c8">NVDA -25.1%</span> — 한 봉 만에 손절선을 뚫는 갭이 반복됐습니다</p>
+<p>· <b>보유 병행</b> : SPY·QQQ·AAPL·TSLA는 그냥 들고 있는 편이 더 좋았습니다(같은 기간 단순 보유 +41.6~87.9%)</p>
+<h2>자주 막히는 곳</h2>
+<p>· <b>알림이 안 옵니다</b> — 30일이 지났거나 한 번 울려서 조건이 초기화됐는지 봅니다. MTS와 HTS는 따로이고, 폰 설정의 알림 허용도 확인합니다.</p>
+<p>· <b>자동감시가 안 걸립니다</b> — 계좌 비밀번호 저장, 감시 시작(▶) 여부, 보유종목인지 확인합니다.</p>
+<blockquote data-ke-style="style3"><a href="https://marketsignallab.tistory.com/3" target="_blank" rel="noopener">이 규칙이 12가지 조합 중 1위인 이유 — 9종목 2.8년 검증 수치 보기 →</a></blockquote>
+<p style="margin:34px 0 26px"><a href="https://marketsignallab.tistory.com/25" target="_blank" rel="noopener" style="display:block;padding:18px 18px;border-radius:12px;background:#1f2430;color:#ffffff;text-decoration:none;font-size:16px;line-height:1.65"><span style="color:#f7c04a;font-weight:800">다음 단계 · 2편 →</span><br>한투 API로 파이썬 자동매매 봇 연결하기</a></p>
+<div class="warn">
+<p><span style="background-color:#ffc1c8">백테스트는 과거의 답일 뿐, 미래의 보장이 아닙니다.</span> 처음에는 소액으로, 규칙이 손에 익은 뒤에 금액을 늘리세요.</p>
+</div>
+<p style="font-size:14px;color:#555">투자 유의 — 이 글은 전략 구조와 구현 방법을 설명하는 기술 자료이며 투자 권유가 아닙니다. 백테스트에는 세금·배당·유동성·슬리피지 확대가 반영되지 않았고, 2024-02~2026-12 단일 구간의 결과입니다. 각 앱의 메뉴 이름과 위치는 버전에 따라 달라질 수 있습니다. 자동매매의 최종 책임은 투자자 본인에게 있습니다.</p>
+</div>
